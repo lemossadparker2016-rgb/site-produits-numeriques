@@ -5,9 +5,7 @@
 [build.environment]
   NODE_VERSION = "24"
 
-# En-têtes de sécurité globaux
-# Note V1.9 : la directive Content-Security-Policy (Option A /theme.css vs Option B <style nonce>)
-# sera finalisée dans le middleware SSR et/ou ici une fois l'option CSP arrêtée à l'étape 3.
+# En-têtes de sécurité globaux (Option A CSP : feuille de thème externe /theme.css, sans 'unsafe-inline')
 [[headers]]
   for = "/*"
   [headers.values]
@@ -16,6 +14,7 @@
     X-Frame-Options = "SAMEORIGIN"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
 
 # Protection stricte et interdiction d'indexation / mise en cache pour l'administration
 [[headers]]
