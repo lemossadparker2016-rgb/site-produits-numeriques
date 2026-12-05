@@ -1,0 +1,47 @@
+---
+import {
+  getAllowedChariowDomains,
+  validateChariowPaymentUrl,
+} from "@/lib/chariow/links";
+
+interface Props {
+  paymentUrl?: string;
+  priceLabel: string;
+  productTitle: string;
+}
+
+const { paymentUrl, priceLabel, productTitle } = Astro.props;
+const allowedDomains = getAllowedChariowDomains();
+const validation = paymentUrl
+  ? validateChariowPaymentUrl(paymentUrl, allowedDomains)
+  : { ok: false as const, error: "Lien de paiement non renseigné." };
+---
+
+<div class="space-y-3">
+  {validation.ok ? (
+    <a
+      href={validation.normalizedUrl}
+      rel="noopener noreferrer"
+      class="spn-btn-primary w-full text-center text-base"
+      aria-label={`Acheter ${productTitle} — ${priceLabel} sur Chariow`}
+    >
+      Acheter maintenant — {priceLabel}
+    </a>
+  ) : (
+    <div
+      class="rounded border border-[var(--color-border)] bg-[var(--color-bg)] p-4 text-sm text-[var(--color-muted-text)]"
+      role="status"
+    >
+      <p class="font-semibold text-[var(--color-text)]">
+        Achat en attente d'activation Chariow
+      </p>
+      <p class="mt-1">
+        Le lien de paiement Chariow officiel sera activé avant l'ouverture
+        commerciale de cette fiche.
+      </p>
+    </div>
+  )}
+  <p class="text-xs text-[var(--color-muted-text)]">
+    Paiement sécurisé et livraison numérique automatisée via Chariow.
+  </p>
+</div>

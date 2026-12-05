@@ -1,0 +1,54 @@
+---
+import BaseLayout from "@/components/layout/BaseLayout.astro";
+import { buildCanonicalUrl, buildPageTitle } from "@/lib/seo/meta";
+import { getPublishedState } from "@/lib/storage/repository";
+
+export const prerender = false;
+
+const { snapshot } = await getPublishedState();
+Astro.response.headers.set("Cache-Control", "private, no-store, max-age=0");
+---
+
+<BaseLayout
+  title={buildPageTitle("Confirmation de commande", snapshot.settings)}
+  description="Confirmation post-paiement et accès à vos produits numériques via Chariow."
+  robots="noindex, nofollow"
+  canonicalUrl={buildCanonicalUrl("/commande-confirmee", Astro.url)}
+  settings={snapshot.settings}
+  mediaRegistry={snapshot.mediaRegistry}
+>
+  <main class="spn-section">
+    <div class="spn-container max-w-2xl">
+      <div class="spn-card p-8 sm:p-10">
+        <h1 class="text-2xl font-bold text-[var(--color-text)] sm:text-3xl">
+          Merci pour votre commande
+        </h1>
+        <p class="mt-4 text-sm text-[var(--color-muted-text)] sm:text-base">
+          Votre règlement et l'accès au téléchargement de vos fichiers
+          numériques sont gérés directement par <strong>Chariow</strong>.
+        </p>
+        <ul class="mt-5 list-disc space-y-2 ps-5 text-sm text-[var(--color-muted-text)]">
+          <li>
+            Vérifiez votre boîte de réception (ainsi que le dossier courriers
+            indésirables) pour retrouver le lien d'accès envoyé par Chariow.
+          </li>
+          <li>
+            En cas de difficulté d'accès, contactez-nous via la page{" "}
+            <a href="/contact" class="text-[var(--color-accent)] underline">
+              Contact
+            </a>
+            .
+          </li>
+        </ul>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="/catalogue" class="spn-btn-primary text-sm">
+            Retour au catalogue
+          </a>
+          <a href="/faq" class="spn-btn-secondary text-sm">
+            Consulter la FAQ
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+</BaseLayout>

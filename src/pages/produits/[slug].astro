@@ -1,0 +1,235 @@
+---
+import BaseLayout from "@/components/layout/BaseLayout.astro";
+import BuyButton from "@/components/shop/BuyButton.astro";
+import ProductGallery from "@/components/shop/ProductGallery.astro";
+import { applyPublicCacheHeaders } from "@/lib/cache/cdn";
+import { renderSafeMarkdown } from "@/lib/seo/markdown";
+import {
+  buildCanonicalUrl,
+  buildPageTitle,
+  buildProductJsonLd,
+  resolveSiteOrigin,
+} from "@/lib/seo/meta";
+import { getPublishedState } from "@/lib/storage/repository";
+import { formatMinorPrice } from "@/lib/validation/schemas";
+
+export const prerender = false;
+
+const slug = Astro.params.slug ?? "";
+const { snapshot } = await getPublishedState();
+const product = snapshot.products.find(
+  (p) => p.slug === slug && p.status === "published",
+);
+
+if (!product) {
+  Astro.response.status = 404;
+  Astro.response.headers.set("Cache-Control", "private, no-store");
+} else {
+  applyPublicCacheHeaders(Astro.response.headers, [
+    "site-global",
+    "products",
+    `product-${product.slug}`,
+  ]);
+}
+
+const category = product
+  ? snapshot.categories.find((c) => c.id === product.categoryId)
+  : undefined;
+const origin = resolveSiteOrigin(Astro.url);
+const priceLabel = product
+  ? formatMinorPrice(product.priceMinorUnits, product.currency)
+  : "";
+const descriptionHtml = product
+  ? renderSafeMarkdown(product.descriptionMarkdown)
+  : "";
+const imageUrls = product
+  ? product.images
+      .map((ref) => snapshot.mediaRegistry.find((m) => m.id === ref.mediaId))
+      .filter((a): a is NonNullable<typeof a> => Boolean(a))
+      .map((a) => `/media/${a.id}?v=${a.sha256}`)
+  : [];
+const ogAsset = product?.seo.ogImageMediaId
+  ? snapshot.mediaRegistry.find((m) => m.id === product.seo.ogImageMediaId)
+  : product?.images[0]
+    ? snapshot.mediaRegistry.find((m) => m.id === product.images[0].mediaId)
+    : undefined;
+---
+
+<BaseLayout
+  title={
+    product
+      ? buildPageTitle(
+          product.seo.metaTitle?.trim() || product.title,
+          snapshot.settings,
+        )
+      : buildPageTitle("Produit introuvable", snapshot.settings)
+  }
+  description={
+    product?.seo.metaDescription?.trim() ||
+    product?.shortDescription ||
+    "Ce produit n'est pas disponible."
+  }
+  robots={product ? "index, follow" : "noindex, nofollow"}
+  canonicalUrl={
+    product
+      ? buildCanonicalUrl(`/produits/${product.slug}`, Astro.url)
+      : undefined
+  }
+  ogType={product ? "product" : "website"}
+  ogImageUrl={
+    ogAsset
+      ? new URL(`/media/${ogAsset.id}?v=${ogAsset.sha256}`, origin).toString()
+      : undefined
+  }
+  jsonLd={
+    product
+      ? buildProductJsonLd(product, snapshot.settings, origin, imageUrls)
+      : undefined
+  }
+  settings={snapshot.settings}
+  mediaRegistry={snapshot.mediaRegistry}
+>
+  <main class="spn-section">
+    <div class="spn-container">
+      {product ? (
+        <>
+          <nav
+            aria-label="Fil d'Ariane"
+            class="mb-6 text-xs text-[var(--color-muted-text)]"
+          >
+            <a href="/" class="hover:underline">
+              Accueil
+            </a>
+            <span aria-hidden="true"> / </span>
+            <a href="/catalogue" class="hover:underline">
+              Catalogue
+            </a>
+            {category && (
+              <>
+                <span aria-hidden="true"> / </span>
+                <a
+                  href={`/categories/${category.slug}`}
+                  class="hover:underline"
+                >
+                  {category.name}
+                </a>
+              </>
+            )}
+            <span aria-hidden="true"> / </span>
+            <span class="text-[var(--color-text)]">{product.title}</span>
+          </nav>
+
+          <div class="grid gap-10 lg:grid-cols-12">
+            <div class="lg:col-span-7">
+              <ProductGallery
+                title={product.title}
+                images={product.images}
+                mediaRegistry={snapshot.mediaRegistry}
+              />
+
+              <section class="mt-10">
+                <h2 class="text-xl font-bold text-[var(--color-text)]">
+                  Description détaillée
+                </h2>
+                <div
+                  class="spn-prose mt-4 text-[var(--color-text)]"
+                  set:html={descriptionHtml}
+                />
+              </section>
+            </div>
+
+            <aside class="space-y-6 lg:col-span-5">
+              <div class="spn-card p-6 sm:p-8">
+                {category && (
+                  <p class="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent)]">
+                    {category.name}
+                  </p>
+                )}
+                <h1 class="mt-2 text-2xl font-bold text-[var(--color-text)] sm:text-3xl">
+                  {product.title}
+                </h1>
+                <p class="mt-3 text-sm text-[var(--color-muted-text)] sm:text-base">
+                  {product.shortDescription}
+                </p>
+                <p class="mt-5 text-3xl font-bold text-[var(--color-text)]">
+                  {priceLabel}
+                </p>
+
+                <div class="mt-6">
+                  <BuyButton
+                    paymentUrl={product.chariowPaymentUrl}
+                    priceLabel={priceLabel}
+                    productTitle={product.title}
+                  />
+                </div>
+              </div>
+
+              {product.features.length > 0 && (
+                <div class="spn-card p-6">
+                  <h2 class="text-base font-bold text-[var(--color-text)]">
+                    Caractéristiques clés
+                  </h2>
+                  <ul class="mt-3 list-disc space-y-2 ps-5 text-sm text-[var(--color-muted-text)]">
+                    {product.features.map((feat) => (
+                      <li>{feat}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {product.deliverables.length > 0 && (
+                <div class="spn-card p-6">
+                  <h2 class="text-base font-bold text-[var(--color-text)]">
+                    Formats et contenus livrés
+                  </h2>
+                  <ul class="mt-3 space-y-3 text-sm">
+                    {product.deliverables.map((item) => (
+                      <li class="border-b border-[var(--color-border)] pb-2 last:border-b-0 last:pb-0">
+                        <p class="font-semibold text-[var(--color-text)]">
+                          {item.label}{" "}
+                          <span class="font-normal text-[var(--color-accent)]">
+                            ({item.format})
+                          </span>
+                        </p>
+                        {item.details && (
+                          <p class="mt-1 text-xs text-[var(--color-muted-text)]">
+                            {item.details}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {product.prePurchaseInfo && (
+                <div class="spn-card p-6">
+                  <h2 class="text-base font-bold text-[var(--color-text)]">
+                    Informations utiles avant l'achat
+                  </h2>
+                  <p class="mt-2 text-sm text-[var(--color-muted-text)]">
+                    {product.prePurchaseInfo}
+                  </p>
+                </div>
+              )}
+            </aside>
+          </div>
+        </>
+      ) : (
+        <div class="spn-card mx-auto max-w-xl p-10 text-center">
+          <h1 class="text-2xl font-bold text-[var(--color-text)]">
+            Produit introuvable
+          </h1>
+          <p class="mt-3 text-sm text-[var(--color-muted-text)]">
+            Cette fiche produit n'est pas publiée ou n'existe plus.
+          </p>
+          <div class="mt-6">
+            <a href="/catalogue" class="spn-btn-primary text-sm">
+              Explorer le catalogue
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  </main>
+</BaseLayout>

@@ -1,0 +1,59 @@
+---
+import type { ProductImageRef } from "@/lib/types/catalog";
+import type { MediaAsset } from "@/lib/types/storage";
+
+interface Props {
+  title: string;
+  images: ProductImageRef[];
+  mediaRegistry: MediaAsset[];
+}
+
+const { title, images, mediaRegistry } = Astro.props;
+const resolved = [...images]
+  .sort((a, b) => a.order - b.order)
+  .map((ref) => ({
+    ref,
+    asset: mediaRegistry.find((m) => m.id === ref.mediaId),
+  }))
+  .filter((item): item is { ref: ProductImageRef; asset: MediaAsset } =>
+    Boolean(item.asset),
+  );
+---
+
+<div class="space-y-4">
+  {resolved.length > 0 ? (
+    <>
+      <div class="spn-card overflow-hidden">
+        <img
+          src={`/media/${resolved[0].asset.id}?v=${resolved[0].asset.sha256}`}
+          alt={resolved[0].ref.alt || resolved[0].asset.alt || title}
+          width={resolved[0].asset.width}
+          height={resolved[0].asset.height}
+          fetchpriority="high"
+          loading="eager"
+          class="h-auto w-full object-cover"
+        />
+      </div>
+      {resolved.length > 1 && (
+        <div class="grid grid-cols-3 gap-3">
+          {resolved.slice(1).map(({ ref, asset }) => (
+            <div class="spn-card overflow-hidden">
+              <img
+                src={`/media/${asset.id}?v=${asset.sha256}`}
+                alt={ref.alt || asset.alt}
+                width={asset.width}
+                height={asset.height}
+                loading="lazy"
+                class="aspect-[4/3] h-full w-full object-cover"
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  ) : (
+    <div class="spn-card flex aspect-[16/10] w-full items-center justify-center bg-[var(--color-bg)] p-8 text-center text-sm text-[var(--color-muted-text)]">
+      Aucun visuel associé pour le moment.
+    </div>
+  )}
+</div>

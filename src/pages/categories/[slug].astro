@@ -1,0 +1,116 @@
+---
+import BaseLayout from "@/components/layout/BaseLayout.astro";
+import ProductCard from "@/components/shop/ProductCard.astro";
+import { applyPublicCacheHeaders } from "@/lib/cache/cdn";
+import { buildCanonicalUrl, buildPageTitle } from "@/lib/seo/meta";
+import { getPublishedState } from "@/lib/storage/repository";
+
+export const prerender = false;
+
+const slug = Astro.params.slug ?? "";
+const { snapshot } = await getPublishedState();
+const category = snapshot.categories.find((c) => c.slug === slug && c.isActive);
+
+if (!category) {
+  Astro.response.status = 404;
+  Astro.response.headers.set("Cache-Control", "private, no-store");
+} else {
+  applyPublicCacheHeaders(Astro.response.headers, [
+    "site-global",
+    "products",
+    `category-${category.slug}`,
+  ]);
+}
+
+const products = category
+  ? snapshot.products.filter(
+      (p) => p.status === "published" && p.categoryId === category.id,
+    )
+  : [];
+---
+
+<BaseLayout
+  title={
+    category
+      ? buildPageTitle(
+          category.seo.metaTitle?.trim() || category.name,
+          snapshot.settings,
+        )
+      : buildPageTitle("Catégorie introuvable", snapshot.settings)
+  }
+  description={
+    category?.seo.metaDescription?.trim() ||
+    category?.description ||
+    "Catégorie introuvable."
+  }
+  robots={category ? "index, follow" : "noindex, nofollow"}
+  canonicalUrl={
+    category
+      ? buildCanonicalUrl(`/categories/${category.slug}`, Astro.url)
+      : undefined
+  }
+  settings={snapshot.settings}
+  mediaRegistry={snapshot.mediaRegistry}
+>
+  <main class="spn-section">
+    <div class="spn-container">
+      {category ? (
+        <>
+          <nav
+            aria-label="Fil d'Ariane"
+            class="mb-4 text-xs text-[var(--color-muted-text)]"
+          >
+            <a href="/" class="hover:underline">
+              Accueil
+            </a>
+            <span aria-hidden="true"> / </span>
+            <a href="/catalogue" class="hover:underline">
+              Catalogue
+            </a>
+            <span aria-hidden="true"> / </span>
+            <span class="text-[var(--color-text)]">{category.name}</span>
+          </nav>
+
+          <header class="border-b border-[var(--color-border)] pb-6">
+            <h1 class="text-3xl font-bold text-[var(--color-text)]">
+              {category.name}
+            </h1>
+            <p class="mt-2 max-w-2xl text-sm text-[var(--color-muted-text)] sm:text-base">
+              {category.description}
+            </p>
+          </header>
+
+          {products.length > 0 ? (
+            <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {products.map((product) => (
+                <ProductCard
+                  product={product}
+                  category={category}
+                  mediaRegistry={snapshot.mediaRegistry}
+                />
+              ))}
+            </div>
+          ) : (
+            <div class="spn-card mt-8 p-8 text-center text-sm text-[var(--color-muted-text)]">
+              Aucun produit publié dans cette catégorie pour le moment.
+            </div>
+          )}
+        </>
+      ) : (
+        <div class="spn-card mx-auto max-w-xl p-10 text-center">
+          <h1 class="text-2xl font-bold text-[var(--color-text)]">
+            Catégorie introuvable
+          </h1>
+          <p class="mt-3 text-sm text-[var(--color-muted-text)]">
+            Cette catégorie n'existe pas ou n'est plus active.
+          </p>
+          <div class="mt-6">
+            <a href="/catalogue" class="spn-btn-primary text-sm">
+              Retour au catalogue
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  </main>
+</BaseLayout>

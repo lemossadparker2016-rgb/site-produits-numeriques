@@ -1,0 +1,84 @@
+---
+import type { SiteSettings } from "@/lib/types/editorial";
+import type { MediaAsset } from "@/lib/types/storage";
+
+interface Props {
+  settings?: SiteSettings;
+  mediaRegistry?: MediaAsset[];
+  currentPath?: string;
+  previewMode?: boolean;
+}
+
+const {
+  settings,
+  mediaRegistry = [],
+  currentPath = "/",
+  previewMode = false,
+} = Astro.props;
+
+const brandName = settings?.brandName ?? "Boutique Numérique";
+const logoAsset = settings?.logoMediaId
+  ? mediaRegistry.find((m) => m.id === settings.logoMediaId)
+  : undefined;
+
+const navLinks = [
+  { href: "/", label: "Accueil" },
+  { href: "/catalogue", label: "Catalogue" },
+  { href: "/a-propos", label: "À propos" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/contact", label: "Contact" },
+];
+---
+
+<header class="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+  <div class="spn-container flex flex-wrap items-center justify-between gap-4 py-4">
+    <a
+      href={previewMode ? "/admin/apercu" : "/"}
+      class="inline-flex min-h-[44px] items-center gap-3 font-semibold text-[var(--color-text)] no-underline"
+    >
+      {logoAsset ? (
+        <img
+          src={`/media/${logoAsset.id}?v=${logoAsset.sha256}`}
+          alt={brandName}
+          width={Math.min(logoAsset.width, 40)}
+          height={Math.min(logoAsset.height, 40)}
+          class="h-9 w-auto rounded object-contain"
+        />
+      ) : (
+        <span
+          class="inline-flex h-9 w-9 items-center justify-center rounded bg-[var(--color-primary)] text-sm font-bold text-[var(--color-primary-text)]"
+          aria-hidden="true"
+        >
+          {brandName.slice(0, 2).toUpperCase()}
+        </span>
+      )}
+      <span class="text-lg tracking-tight">{brandName}</span>
+    </a>
+
+    <nav aria-label="Navigation principale">
+      <ul class="flex flex-wrap items-center gap-2 sm:gap-4">
+        {navLinks.map((item) => {
+          const isActive =
+            item.href === "/"
+              ? currentPath === "/"
+              : currentPath.startsWith(item.href);
+          return (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                class={`inline-flex min-h-[44px] items-center rounded px-3 py-2 text-sm font-medium transition-colors ${
+                  isActive
+                    ? "bg-[var(--color-bg)] font-semibold text-[var(--color-accent)]"
+                    : "text-[var(--color-text)] hover:text-[var(--color-accent)]"
+                }`}
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  </div>
+</header>

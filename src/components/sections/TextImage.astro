@@ -1,0 +1,65 @@
+---
+import { renderSafeMarkdown } from "@/lib/seo/markdown";
+import type { MediaAsset } from "@/lib/types/storage";
+import type { TextImageSectionSettings } from "@/lib/types/theme";
+
+interface Props {
+  variant: "image-right" | "image-left";
+  settings: TextImageSectionSettings;
+  mediaRegistry: MediaAsset[];
+}
+
+const { variant, settings, mediaRegistry } = Astro.props;
+const imageAsset = settings.imageMediaId
+  ? mediaRegistry.find((m) => m.id === settings.imageMediaId)
+  : undefined;
+const bodyHtml = renderSafeMarkdown(settings.bodyMarkdown);
+---
+
+<section class="spn-section">
+  <div class="spn-container grid items-center gap-10 lg:grid-cols-2">
+    <div class={variant === "image-left" && imageAsset ? "lg:order-2" : ""}>
+      <h2 class="text-2xl font-bold text-[var(--color-text)]">
+        {settings.heading}
+      </h2>
+      <div
+        class="spn-prose mt-4 text-sm text-[var(--color-muted-text)] sm:text-base"
+        set:html={bodyHtml}
+      />
+      {settings.ctaLabel && settings.ctaHref && (
+        <div class="mt-6">
+          <a href={settings.ctaHref} class="spn-btn-secondary text-sm">
+            {settings.ctaLabel}
+          </a>
+        </div>
+      )}
+    </div>
+
+    {imageAsset ? (
+      <div
+        class={`spn-card overflow-hidden ${
+          variant === "image-left" ? "lg:order-1" : ""
+        }`}
+      >
+        <img
+          src={`/media/${imageAsset.id}?v=${imageAsset.sha256}`}
+          alt={settings.imageAlt || imageAsset.alt}
+          width={imageAsset.width}
+          height={imageAsset.height}
+          loading="lazy"
+          class="h-auto w-full object-cover"
+        />
+      </div>
+    ) : (
+      <div class="spn-card bg-[var(--color-surface)] p-8">
+        <p class="text-sm font-semibold text-[var(--color-text)]">
+          Transparence & accompagnement
+        </p>
+        <p class="mt-2 text-sm text-[var(--color-muted-text)]">
+          Des ressources numériques documentées, mises à jour depuis notre
+          catalogue et livrées automatiquement via Chariow.
+        </p>
+      </div>
+    )}
+  </div>
+</section>

@@ -1,0 +1,24 @@
+---
+import { CategoryManager } from "@/components/admin/CategoryManager";
+import BaseLayout from "@/components/layout/BaseLayout.astro";
+
+export const prerender = false;
+
+const session = Astro.locals.adminSession;
+if (!session) {
+  return Astro.redirect("/admin/login", 302);
+}
+---
+
+<BaseLayout
+  title="Administration — Catégories"
+  description="Gestion des catégories"
+  robots="noindex, nofollow"
+  showChrome={false}
+>
+  <CategoryManager
+    client:only="react"
+    email={session.email}
+    csrfToken={session.csrfToken}
+  />
+</BaseLayout>

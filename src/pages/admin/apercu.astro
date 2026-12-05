@@ -1,0 +1,28 @@
+---
+import BaseLayout from "@/components/layout/BaseLayout.astro";
+import SectionRenderer from "@/components/sections/SectionRenderer.astro";
+import { getDraftState } from "@/lib/storage/repository";
+
+export const prerender = false;
+
+if (!Astro.locals.adminSession) {
+  return Astro.redirect("/admin/login", 302);
+}
+
+const { draft } = await getDraftState();
+---
+
+<BaseLayout
+  title={`Aperçu brouillon — ${draft.settings.brandName}`}
+  description="Aperçu privé du brouillon"
+  robots="noindex, nofollow"
+  settings={draft.settings}
+  mediaRegistry={draft.mediaRegistry}
+  themeCssHref="/theme.css?preview=1"
+  previewMode={true}
+>
+  <main>
+    <SectionRenderer snapshot={draft} />
+  </main>
+  <script src="../../scripts/admin-preview.ts"></script>
+</BaseLayout>

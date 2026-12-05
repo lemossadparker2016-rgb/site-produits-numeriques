@@ -1,0 +1,36 @@
+---
+import type { CtaSectionSettings } from "@/lib/types/theme";
+
+interface Props {
+  variant: "centered" | "banner";
+  settings: CtaSectionSettings;
+}
+
+const { variant, settings } = Astro.props;
+---
+
+<section class="spn-section">
+  <div class="spn-container">
+    <div
+      class={`spn-card p-8 sm:p-10 ${
+        variant === "banner"
+          ? "flex flex-wrap items-center justify-between gap-6 bg-[var(--color-surface)]"
+          : "mx-auto max-w-3xl text-center"
+      }`}
+    >
+      <div class={variant === "banner" ? "max-w-2xl" : ""}>
+        <h2 class="text-2xl font-bold text-[var(--color-text)]">
+          {settings.heading}
+        </h2>
+        <p class="mt-2 text-sm text-[var(--color-muted-text)] sm:text-base">
+          {settings.description}
+        </p>
+      </div>
+      <div class={variant === "banner" ? "" : "mt-6"}>
+        <a href={settings.buttonHref} class="spn-btn-primary">
+          {settings.buttonLabel}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

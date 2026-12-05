@@ -1,0 +1,72 @@
+---
+import type { Category, Product } from "@/lib/types/catalog";
+import type { MediaAsset } from "@/lib/types/storage";
+import { formatMinorPrice } from "@/lib/validation/schemas";
+
+interface Props {
+  product: Product;
+  category?: Category;
+  mediaRegistry: MediaAsset[];
+}
+
+const { product, category, mediaRegistry } = Astro.props;
+const sortedImages = [...product.images].sort((a, b) => a.order - b.order);
+const primaryRef = sortedImages[0];
+const primaryAsset = primaryRef
+  ? mediaRegistry.find((m) => m.id === primaryRef.mediaId)
+  : undefined;
+const formattedPrice = formatMinorPrice(
+  product.priceMinorUnits,
+  product.currency,
+);
+---
+
+<article class="spn-card flex h-full flex-col overflow-hidden transition-shadow hover:shadow-md">
+  <a
+    href={`/produits/${product.slug}`}
+    class="block aspect-[16/10] w-full overflow-hidden bg-[var(--color-bg)]"
+  >
+    {primaryAsset ? (
+      <img
+        src={`/media/${primaryAsset.id}?v=${primaryAsset.sha256}`}
+        alt={primaryRef?.alt || primaryAsset.alt}
+        width={primaryAsset.width}
+        height={primaryAsset.height}
+        loading="lazy"
+        class="h-full w-full object-cover"
+      />
+    ) : (
+      <div class="flex h-full w-full items-center justify-center px-4 text-center text-xs font-medium text-[var(--color-muted-text)]">
+        Aperçu produit numérique
+      </div>
+    )}
+  </a>
+
+  <div class="flex flex-1 flex-col p-5">
+    {category && (
+      <p class="text-xs font-semibold uppercase tracking-wide text-[var(--color-accent)]">
+        {category.name}
+      </p>
+    )}
+    <h3 class="mt-1 text-lg font-semibold text-[var(--color-text)]">
+      <a
+        href={`/produits/${product.slug}`}
+        class="no-underline hover:text-[var(--color-accent)]"
+      >
+        {product.title}
+      </a>
+    </h3>
+    <p class="mt-2 flex-1 text-sm text-[var(--color-muted-text)]">
+      {product.shortDescription}
+    </p>
+
+    <div class="mt-5 flex items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4">
+      <span class="text-lg font-bold text-[var(--color-text)]">
+        {formattedPrice}
+      </span>
+      <a href={`/produits/${product.slug}`} class="spn-btn-secondary text-sm">
+        Découvrir
+      </a>
+    </div>
+  </div>
+</article>

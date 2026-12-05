@@ -1,0 +1,89 @@
+---
+import type { SiteSettings } from "@/lib/types/editorial";
+
+interface Props {
+  settings?: SiteSettings;
+}
+
+const { settings } = Astro.props;
+const brandName = settings?.brandName ?? "Boutique Numérique";
+const tagline =
+  settings?.tagline ??
+  "Ressources et produits numériques professionnels en accès immédiat.";
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-auto border-t border-[var(--color-border)] bg-[var(--color-surface)]">
+  <div class="spn-container py-10">
+    <div class="grid gap-8 md:grid-cols-3">
+      <div>
+        <p class="text-base font-semibold text-[var(--color-text)]">
+          {brandName}
+        </p>
+        <p class="mt-2 text-sm text-[var(--color-muted-text)]">{tagline}</p>
+      </div>
+
+      <nav aria-label="Navigation boutique">
+        <p class="text-sm font-semibold text-[var(--color-text)]">Boutique</p>
+        <ul class="mt-3 space-y-2 text-sm">
+          <li>
+            <a href="/catalogue" class="hover:text-[var(--color-accent)]">
+              Catalogue complet
+            </a>
+          </li>
+          <li>
+            <a href="/a-propos" class="hover:text-[var(--color-accent)]">
+              À propos
+            </a>
+          </li>
+          <li>
+            <a href="/faq" class="hover:text-[var(--color-accent)]">
+              Questions fréquentes
+            </a>
+          </li>
+          <li>
+            <a href="/contact" class="hover:text-[var(--color-accent)]">
+              Contact
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Informations légales">
+        <p class="text-sm font-semibold text-[var(--color-text)]">
+          Informations légales
+        </p>
+        <ul class="mt-3 space-y-2 text-sm">
+          <li>
+            <a
+              href="/mentions-legales"
+              class="hover:text-[var(--color-accent)]"
+            >
+              Mentions légales
+            </a>
+          </li>
+          <li>
+            <a
+              href="/politique-de-confidentialite"
+              class="hover:text-[var(--color-accent)]"
+            >
+              Politique de confidentialité
+            </a>
+          </li>
+          <li>
+            <a href="/cgv" class="hover:text-[var(--color-accent)]">
+              Conditions Générales de Vente
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--color-border)] pt-6 text-xs text-[var(--color-muted-text)]">
+      <p>
+        © {year} {brandName}. Tous droits réservés.
+      </p>
+      <p>Paiement et livraison numérique sécurisés via Chariow.</p>
+    </div>
+  </div>
+</footer>

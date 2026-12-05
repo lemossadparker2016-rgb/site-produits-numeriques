@@ -1,0 +1,24 @@
+---
+import { PageEditor } from "@/components/admin/PageEditor";
+import BaseLayout from "@/components/layout/BaseLayout.astro";
+
+export const prerender = false;
+
+const session = Astro.locals.adminSession;
+if (!session) {
+  return Astro.redirect("/admin/login", 302);
+}
+---
+
+<BaseLayout
+  title="Administration — Pages éditoriales"
+  description="Gestion des pages publiques et légales"
+  robots="noindex, nofollow"
+  showChrome={false}
+>
+  <PageEditor
+    client:only="react"
+    email={session.email}
+    csrfToken={session.csrfToken}
+  />
+</BaseLayout>

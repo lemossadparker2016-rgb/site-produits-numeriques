@@ -1,28 +1,36 @@
 import type { APIRoute } from "astro";
+import { applyPublicCacheHeaders } from "@/lib/cache/cdn";
+import { getDraftState, getPublishedState } from "@/lib/storage/repository";
 import { DEFAULT_THEME_CONFIG, renderThemeCss } from "@/styles/theme-defaults";
 
 export const prerender = false;
 
-export const GET: APIRoute = () => {
-  const css = renderThemeCss(DEFAULT_THEME_CONFIG);
-  const envPrefix =
-    typeof __BUILD_DEPLOY_CONTEXT__ !== "undefined" &&
-    __BUILD_DEPLOY_CONTEXT__ === "production"
-      ? "prod"
-      : typeof __BUILD_DEPLOY_CONTEXT__ !== "undefined" &&
-          (__BUILD_DEPLOY_CONTEXT__ === "deploy-preview" ||
-            __BUILD_DEPLOY_CONTEXT__ === "branch-deploy")
-        ? "preview"
-        : "dev";
+export const GET: APIRoute = async ({ url, locals }) => {
+  const isPreview =
+    url.searchParams.get("preview") === "1" && Boolean(locals.adminSession);
 
-  return new Response(css, {
-    status: 200,
-    headers: {
-      "Content-Type": "text/css; charset=utf-8",
-      "Cache-Control": "public, max-age=0, must-revalidate",
-      "Netlify-CDN-Cache-Control":
-        "public, max-age=3600, stale-while-revalidate=60",
-      "Netlify-Cache-Tag": `${envPrefix}:theme`,
-    },
+  let css: string;
+  try {
+    if (isPreview) {
+      const { draft } = await getDraftState();
+      css = renderThemeCss(draft.theme);
+    } else {
+      const { snapshot } = await getPublishedState();
+      css = renderThemeCss(snapshot.theme);
+    }
+  } catch {
+    css = renderThemeCss(DEFAULT_THEME_CONFIG);
+  }
+
+  const headers = new Headers({
+    "Content-Type": "text/css; charset=utf-8",
   });
+  if (isPreview) {
+    headers.set("Cache-Control", "private, no-store, max-age=0");
+    headers.set("Netlify-CDN-Cache-Control", "no-store");
+  } else {
+    applyPublicCacheHeaders(headers, ["site-global", "theme"]);
+  }
+
+  return new Response(css, { status: 200, headers });
 };

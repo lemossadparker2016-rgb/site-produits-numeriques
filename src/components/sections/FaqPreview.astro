@@ -1,0 +1,66 @@
+---
+import { renderSafeMarkdown } from "@/lib/seo/markdown";
+import type { FaqItem } from "@/lib/types/editorial";
+import type { FaqPreviewSectionSettings } from "@/lib/types/theme";
+
+interface Props {
+  variant: "accordion" | "columns-2";
+  settings: FaqPreviewSectionSettings;
+  faqItems: FaqItem[];
+}
+
+const { variant, settings, faqItems } = Astro.props;
+const items = faqItems.slice(0, settings.maxItems);
+---
+
+<section class="spn-section border-t border-[var(--color-border)] bg-[var(--color-surface)]">
+  <div class="spn-container">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-bold text-[var(--color-text)]">
+          {settings.heading}
+        </h2>
+        {settings.subheading && (
+          <p class="mt-2 max-w-2xl text-sm text-[var(--color-muted-text)]">
+            {settings.subheading}
+          </p>
+        )}
+      </div>
+      {settings.ctaLabel && settings.ctaHref && (
+        <a href={settings.ctaHref} class="spn-btn-secondary text-sm">
+          {settings.ctaLabel}
+        </a>
+      )}
+    </div>
+
+    {variant === "columns-2" ? (
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
+        {items.map((item) => (
+          <div class="spn-card p-6">
+            <h3 class="text-base font-semibold text-[var(--color-text)]">
+              {item.question}
+            </h3>
+            <div
+              class="spn-prose mt-3 text-sm text-[var(--color-muted-text)]"
+              set:html={renderSafeMarkdown(item.answerMarkdown)}
+            />
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div class="mt-8 space-y-3">
+        {items.map((item) => (
+          <details name="faq-preview" class="spn-card p-5">
+            <summary class="cursor-pointer font-semibold text-[var(--color-text)]">
+              {item.question}
+            </summary>
+            <div
+              class="spn-prose mt-3 border-t border-[var(--color-border)] pt-3 text-sm text-[var(--color-muted-text)]"
+              set:html={renderSafeMarkdown(item.answerMarkdown)}
+            />
+          </details>
+        ))}
+      </div>
+    )}
+  </div>
+</section>

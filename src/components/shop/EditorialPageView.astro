@@ -1,0 +1,52 @@
+---
+import BaseLayout from "@/components/layout/BaseLayout.astro";
+import { applyPublicCacheHeaders } from "@/lib/cache/cdn";
+import { renderSafeMarkdown } from "@/lib/seo/markdown";
+import { buildCanonicalUrl, buildPageTitle } from "@/lib/seo/meta";
+import { getPublishedState } from "@/lib/storage/repository";
+import type { EditorialPageSlug } from "@/lib/types/editorial";
+
+interface Props {
+  slug: EditorialPageSlug;
+}
+
+const { slug } = Astro.props;
+const { snapshot } = await getPublishedState();
+const page = snapshot.pages[slug];
+const title = buildPageTitle(
+  page.seo.metaTitle?.trim() || page.title,
+  snapshot.settings,
+);
+const description =
+  page.seo.metaDescription?.trim() || snapshot.settings.defaultSeo.description;
+const canonicalUrl = buildCanonicalUrl(`/${slug}`, Astro.url);
+const bodyHtml = renderSafeMarkdown(page.bodyMarkdown);
+
+applyPublicCacheHeaders(Astro.response.headers, [
+  "site-global",
+  "pages",
+  `page-${slug}`,
+]);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  settings={snapshot.settings}
+  mediaRegistry={snapshot.mediaRegistry}
+>
+  <main class="spn-section">
+    <article class="spn-container max-w-3xl">
+      <header class="border-b border-[var(--color-border)] pb-6">
+        <h1 class="text-3xl font-bold text-[var(--color-text)]">
+          {page.title}
+        </h1>
+      </header>
+      <div
+        class="spn-prose mt-8 text-[var(--color-text)]"
+        set:html={bodyHtml}
+      />
+    </article>
+  </main>
+</BaseLayout>

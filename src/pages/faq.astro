@@ -1,0 +1,66 @@
+---
+import BaseLayout from "@/components/layout/BaseLayout.astro";
+import { applyPublicCacheHeaders } from "@/lib/cache/cdn";
+import { renderSafeMarkdown } from "@/lib/seo/markdown";
+import {
+  buildCanonicalUrl,
+  buildFaqJsonLd,
+  buildPageTitle,
+} from "@/lib/seo/meta";
+import { getPublishedState } from "@/lib/storage/repository";
+
+export const prerender = false;
+
+const { snapshot } = await getPublishedState();
+const page = snapshot.pages.faq;
+const faqItems = page.faqItems ?? [];
+const introHtml = renderSafeMarkdown(page.bodyMarkdown);
+
+applyPublicCacheHeaders(Astro.response.headers, [
+  "site-global",
+  "pages",
+  "page-faq",
+]);
+---
+
+<BaseLayout
+  title={buildPageTitle(
+    page.seo.metaTitle?.trim() || page.title,
+    snapshot.settings,
+  )}
+  description={
+    page.seo.metaDescription?.trim() || snapshot.settings.defaultSeo.description
+  }
+  canonicalUrl={buildCanonicalUrl("/faq", Astro.url)}
+  jsonLd={faqItems.length > 0 ? buildFaqJsonLd(faqItems) : undefined}
+  settings={snapshot.settings}
+  mediaRegistry={snapshot.mediaRegistry}
+>
+  <main class="spn-section">
+    <div class="spn-container max-w-3xl">
+      <header class="border-b border-[var(--color-border)] pb-6">
+        <h1 class="text-3xl font-bold text-[var(--color-text)]">
+          {page.title}
+        </h1>
+        <div
+          class="spn-prose mt-4 text-sm text-[var(--color-muted-text)] sm:text-base"
+          set:html={introHtml}
+        />
+      </header>
+
+      <section aria-label="Questions fréquentes" class="mt-8 space-y-3">
+        {faqItems.map((item) => (
+          <details name="faq" class="spn-card p-5">
+            <summary class="cursor-pointer text-base font-semibold text-[var(--color-text)]">
+              {item.question}
+            </summary>
+            <div
+              class="spn-prose mt-3 border-t border-[var(--color-border)] pt-3 text-sm text-[var(--color-muted-text)]"
+              set:html={renderSafeMarkdown(item.answerMarkdown)}
+            />
+          </details>
+        ))}
+      </section>
+    </div>
+  </main>
+</BaseLayout>

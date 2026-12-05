@@ -1,20 +1,50 @@
 ---
 import BaseLayout from "@/components/layout/BaseLayout.astro";
+import SectionRenderer from "@/components/sections/SectionRenderer.astro";
+import { applyPublicCacheHeaders } from "@/lib/cache/cdn";
+import {
+  buildCanonicalUrl,
+  buildWebSiteJsonLd,
+  resolveSiteOrigin,
+} from "@/lib/seo/meta";
+import { getPublishedState } from "@/lib/storage/repository";
 
 export const prerender = false;
+
+const { snapshot } = await getPublishedState();
+const origin = resolveSiteOrigin(Astro.url);
+const canonicalUrl = buildCanonicalUrl("/", Astro.url);
+const ogImageAsset = snapshot.settings.defaultSeo.ogImageMediaId
+  ? snapshot.mediaRegistry.find(
+      (m) => m.id === snapshot.settings.defaultSeo.ogImageMediaId,
+    )
+  : undefined;
+
+applyPublicCacheHeaders(Astro.response.headers, [
+  "site-global",
+  "theme",
+  "products",
+  "pages",
+]);
 ---
 
-<BaseLayout title="Site-Produits-Numeriques — Socle V1.9">
-  <main class="mx-auto max-w-3xl px-6 py-16">
-    <section class="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-8">
-      <h1 class="text-2xl font-semibold text-[var(--color-text)]">
-        Socle Astro V1.9 initialisé
-      </h1>
-      <p class="mt-4 text-base text-[var(--color-muted-text)]">
-        Environnement prêt pour le développement incrémental : Astro SSR
-        hybride, adaptateur Netlify, Tailwind CSS v4, feuille de thème externe
-        et isolation stricte de l'administration.
-      </p>
-    </section>
+<BaseLayout
+  title={`${snapshot.settings.brandName} — ${snapshot.settings.tagline}`}
+  description={snapshot.settings.defaultSeo.description}
+  canonicalUrl={canonicalUrl}
+  ogImageUrl={
+    ogImageAsset
+      ? new URL(
+          `/media/${ogImageAsset.id}?v=${ogImageAsset.sha256}`,
+          origin,
+        ).toString()
+      : undefined
+  }
+  jsonLd={buildWebSiteJsonLd(snapshot.settings, origin)}
+  settings={snapshot.settings}
+  mediaRegistry={snapshot.mediaRegistry}
+>
+  <main>
+    <SectionRenderer snapshot={snapshot} />
   </main>
 </BaseLayout>

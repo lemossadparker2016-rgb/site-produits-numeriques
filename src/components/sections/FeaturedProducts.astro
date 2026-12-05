@@ -1,0 +1,70 @@
+---
+import ProductCard from "@/components/shop/ProductCard.astro";
+import type { Category, Product } from "@/lib/types/catalog";
+import type { MediaAsset } from "@/lib/types/storage";
+import type { FeaturedProductsSectionSettings } from "@/lib/types/theme";
+
+interface Props {
+  variant: "columns-2" | "columns-3" | "columns-4";
+  settings: FeaturedProductsSectionSettings;
+  products: Product[];
+  categories: Category[];
+  mediaRegistry: MediaAsset[];
+}
+
+const { variant, settings, products, categories, mediaRegistry } = Astro.props;
+const publishedProducts = products
+  .filter((p) => p.status === "published")
+  .slice(0, settings.maxItems);
+
+const colsClass =
+  variant === "columns-2"
+    ? "sm:grid-cols-2"
+    : variant === "columns-4"
+      ? "sm:grid-cols-2 lg:grid-cols-4"
+      : "sm:grid-cols-2 lg:grid-cols-3";
+---
+
+<section class="spn-section">
+  <div class="spn-container">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-bold text-[var(--color-text)]">
+          {settings.heading}
+        </h2>
+        {settings.subheading && (
+          <p class="mt-2 max-w-2xl text-sm text-[var(--color-muted-text)]">
+            {settings.subheading}
+          </p>
+        )}
+      </div>
+      {settings.ctaLabel && settings.ctaHref && (
+        <a href={settings.ctaHref} class="spn-btn-secondary text-sm">
+          {settings.ctaLabel}
+        </a>
+      )}
+    </div>
+
+    {publishedProducts.length > 0 ? (
+      <div class={`mt-8 grid gap-6 ${colsClass}`}>
+        {publishedProducts.map((product) => (
+          <ProductCard
+            product={product}
+            category={categories.find((c) => c.id === product.categoryId)}
+            mediaRegistry={mediaRegistry}
+          />
+        ))}
+      </div>
+    ) : (
+      <div class="spn-card mt-8 p-8 text-center">
+        <p class="text-sm font-medium text-[var(--color-text)]">
+          Le catalogue est en cours de préparation.
+        </p>
+        <p class="mt-2 text-sm text-[var(--color-muted-text)]">
+          Consultez prochainement nos ressources numériques ou contactez-nous
+          pour toute question.
+        </p>
+      </div>
+    )}
+  </div>
+</section>

@@ -1,0 +1,66 @@
+---
+import type { MediaAsset } from "@/lib/types/storage";
+import type { HeroSectionSettings } from "@/lib/types/theme";
+
+interface Props {
+  variant: "centered" | "split-left";
+  settings: HeroSectionSettings;
+  mediaRegistry: MediaAsset[];
+}
+
+const { variant, settings, mediaRegistry } = Astro.props;
+const imageAsset = settings.imageMediaId
+  ? mediaRegistry.find((m) => m.id === settings.imageMediaId)
+  : undefined;
+const isSplit = variant === "split-left" || Boolean(imageAsset);
+---
+
+<section class="spn-section border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+  <div
+    class={`spn-container ${
+      isSplit
+        ? "grid items-center gap-10 lg:grid-cols-2"
+        : "mx-auto max-w-3xl text-center"
+    }`}
+  >
+    <div>
+      {settings.eyebrow && (
+        <p class="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent)]">
+          {settings.eyebrow}
+        </p>
+      )}
+      <h1 class="mt-2 text-3xl font-bold tracking-tight text-[var(--color-text)] sm:text-4xl">
+        {settings.heading}
+      </h1>
+      <p class="mt-4 text-base text-[var(--color-muted-text)] sm:text-lg">
+        {settings.subheading}
+      </p>
+      <div
+        class={`mt-7 flex flex-wrap gap-3 ${isSplit ? "" : "justify-center"}`}
+      >
+        <a href={settings.primaryCtaHref} class="spn-btn-primary">
+          {settings.primaryCtaLabel}
+        </a>
+        {settings.secondaryCtaLabel && settings.secondaryCtaHref && (
+          <a href={settings.secondaryCtaHref} class="spn-btn-secondary">
+            {settings.secondaryCtaLabel}
+          </a>
+        )}
+      </div>
+    </div>
+
+    {imageAsset && (
+      <div class="spn-card overflow-hidden">
+        <img
+          src={`/media/${imageAsset.id}?v=${imageAsset.sha256}`}
+          alt={settings.imageAlt || imageAsset.alt}
+          width={imageAsset.width}
+          height={imageAsset.height}
+          fetchpriority="high"
+          loading="eager"
+          class="h-auto w-full object-cover"
+        />
+      </div>
+    )}
+  </div>
+</section>

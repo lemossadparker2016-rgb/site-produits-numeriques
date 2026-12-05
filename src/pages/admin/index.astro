@@ -1,23 +1,24 @@
 ---
+import { DashboardApp } from "@/components/admin/DashboardApp";
 import BaseLayout from "@/components/layout/BaseLayout.astro";
-import { AdminStatusBadge } from "@/components/admin/AdminStatusBadge";
 
 export const prerender = false;
+
+const session = Astro.locals.adminSession;
+if (!session) {
+  return Astro.redirect("/admin/login", 302);
+}
 ---
 
 <BaseLayout
   title="Administration — Tableau de bord"
   description="Espace d'administration protégé"
   robots="noindex, nofollow"
+  showChrome={false}
 >
-  <main class="mx-auto max-w-3xl px-6 py-16">
-    <section class="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-8">
-      <h1 class="text-xl font-semibold text-[var(--color-text)]">
-        Administration
-      </h1>
-      <div class="mt-4">
-        <AdminStatusBadge client:only="react" />
-      </div>
-    </section>
-  </main>
+  <DashboardApp
+    client:only="react"
+    email={session.email}
+    csrfToken={session.csrfToken}
+  />
 </BaseLayout>

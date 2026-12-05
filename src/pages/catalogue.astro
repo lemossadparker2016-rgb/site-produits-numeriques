@@ -1,0 +1,191 @@
+---
+import BaseLayout from "@/components/layout/BaseLayout.astro";
+import ProductCard from "@/components/shop/ProductCard.astro";
+import { applyPublicCacheHeaders } from "@/lib/cache/cdn";
+import { buildCanonicalUrl, buildPageTitle } from "@/lib/seo/meta";
+import { getPublishedState } from "@/lib/storage/repository";
+
+export const prerender = false;
+
+const { snapshot } = await getPublishedState();
+const selectedCategorySlug =
+  Astro.url.searchParams.get("categorie")?.trim() ?? "";
+const query = Astro.url.searchParams.get("q")?.trim().toLowerCase() ?? "";
+const sort = Astro.url.searchParams.get("tri")?.trim() ?? "recent";
+
+const activeCategories = snapshot.categories
+  .filter((c) => c.isActive)
+  .sort((a, b) => a.displayOrder - b.displayOrder);
+
+const selectedCategory = activeCategories.find(
+  (c) => c.slug === selectedCategorySlug,
+);
+
+let products = snapshot.products.filter((p) => p.status === "published");
+if (selectedCategory) {
+  products = products.filter((p) => p.categoryId === selectedCategory.id);
+}
+if (query) {
+  products = products.filter(
+    (p) =>
+      p.title.toLowerCase().includes(query) ||
+      p.shortDescription.toLowerCase().includes(query),
+  );
+}
+
+if (sort === "prix-asc") {
+  products = [...products].sort(
+    (a, b) => a.priceMinorUnits - b.priceMinorUnits,
+  );
+} else if (sort === "prix-desc") {
+  products = [...products].sort(
+    (a, b) => b.priceMinorUnits - a.priceMinorUnits,
+  );
+} else {
+  products = [...products].sort((a, b) =>
+    b.updatedAt.localeCompare(a.updatedAt),
+  );
+}
+
+const hasQueryFilters = Boolean(
+  selectedCategorySlug || query || sort !== "recent",
+);
+if (hasQueryFilters) {
+  Astro.response.headers.set(
+    "Cache-Control",
+    "public, max-age=0, must-revalidate",
+  );
+} else {
+  applyPublicCacheHeaders(Astro.response.headers, ["site-global", "products"]);
+}
+---
+
+<BaseLayout
+  title={buildPageTitle("Catalogue des produits numériques", snapshot.settings)}
+  description="Parcourez l'ensemble de nos produits numériques classés par thématiques."
+  canonicalUrl={buildCanonicalUrl("/catalogue", Astro.url)}
+  settings={snapshot.settings}
+  mediaRegistry={snapshot.mediaRegistry}
+>
+  <main class="spn-section">
+    <div class="spn-container">
+      <header class="border-b border-[var(--color-border)] pb-6">
+        <h1 class="text-3xl font-bold text-[var(--color-text)]">
+          Catalogue des produits numériques
+        </h1>
+        <p class="mt-2 max-w-2xl text-sm text-[var(--color-muted-text)] sm:text-base">
+          Des ressources conçues en français pour être opérationnelles sans
+          délai.
+        </p>
+      </header>
+
+      <search class="mt-8">
+        <form
+          action="/catalogue"
+          method="GET"
+          class="spn-card grid gap-4 p-5 md:grid-cols-4 md:items-end"
+        >
+          <div>
+            <label
+              for="filter-q"
+              class="block text-xs font-semibold uppercase tracking-wide text-[var(--color-muted-text)]"
+            >
+              Recherche
+            </label>
+            <input
+              id="filter-q"
+              name="q"
+              type="search"
+              value={Astro.url.searchParams.get("q") ?? ""}
+              placeholder="Mot-clé..."
+              class="mt-1.5 min-h-[48px] w-full rounded border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div>
+            <label
+              for="filter-cat"
+              class="block text-xs font-semibold uppercase tracking-wide text-[var(--color-muted-text)]"
+            >
+              Catégorie
+            </label>
+            <select
+              id="filter-cat"
+              name="categorie"
+              class="mt-1.5 min-h-[48px] w-full rounded border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
+            >
+              <option value="">Toutes les catégories</option>
+              {activeCategories.map((cat) => (
+                <option
+                  value={cat.slug}
+                  selected={cat.slug === selectedCategorySlug}
+                >
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              for="filter-tri"
+              class="block text-xs font-semibold uppercase tracking-wide text-[var(--color-muted-text)]"
+            >
+              Tri
+            </label>
+            <select
+              id="filter-tri"
+              name="tri"
+              class="mt-1.5 min-h-[48px] w-full rounded border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm"
+            >
+              <option value="recent" selected={sort === "recent"}>
+                Plus récents
+              </option>
+              <option value="prix-asc" selected={sort === "prix-asc"}>
+                Prix croissant
+              </option>
+              <option value="prix-desc" selected={sort === "prix-desc"}>
+                Prix décroissant
+              </option>
+            </select>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="submit" class="spn-btn-primary flex-1 text-sm">
+              Filtrer
+            </button>
+            {hasQueryFilters && (
+              <a href="/catalogue" class="spn-btn-secondary text-sm">
+                Réinitialiser
+              </a>
+            )}
+          </div>
+        </form>
+      </search>
+
+      {products.length > 0 ? (
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {products.map((product) => (
+            <ProductCard
+              product={product}
+              category={activeCategories.find(
+                (c) => c.id === product.categoryId,
+              )}
+              mediaRegistry={snapshot.mediaRegistry}
+            />
+          ))}
+        </div>
+      ) : (
+        <div class="spn-card mt-8 p-10 text-center">
+          <p class="text-base font-semibold text-[var(--color-text)]">
+            Aucun produit publié ne correspond à cette sélection.
+          </p>
+          <p class="mt-2 text-sm text-[var(--color-muted-text)]">
+            Modifiez vos filtres ou publiez vos fiches produits depuis l'espace
+            d'administration.
+          </p>
+        </div>
+      )}
+    </div>
+  </main>
+</BaseLayout>

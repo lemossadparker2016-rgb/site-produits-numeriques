@@ -1,0 +1,24 @@
+---
+import { VisualEditorApp } from "@/components/admin/VisualEditor/VisualEditorApp";
+import BaseLayout from "@/components/layout/BaseLayout.astro";
+
+export const prerender = false;
+
+const session = Astro.locals.adminSession;
+if (!session) {
+  return Astro.redirect("/admin/login", 302);
+}
+---
+
+<BaseLayout
+  title="Administration — Éditeur visuel"
+  description="Éditeur visuel structuré Modèle A"
+  robots="noindex, nofollow"
+  showChrome={false}
+>
+  <VisualEditorApp
+    client:only="react"
+    email={session.email}
+    csrfToken={session.csrfToken}
+  />
+</BaseLayout>

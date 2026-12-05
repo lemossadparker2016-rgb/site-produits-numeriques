@@ -1,0 +1,74 @@
+---
+import type { StoreSnapshotData } from "@/lib/types/storage";
+import Benefits from "./Benefits.astro";
+import CategoriesGrid from "./CategoriesGrid.astro";
+import Cta from "./Cta.astro";
+import FaqPreview from "./FaqPreview.astro";
+import FeaturedProducts from "./FeaturedProducts.astro";
+import Hero from "./Hero.astro";
+import TextImage from "./TextImage.astro";
+
+interface Props {
+  snapshot: StoreSnapshotData;
+}
+
+const { snapshot } = Astro.props;
+const faqItems = snapshot.pages.faq.faqItems ?? [];
+---
+
+{snapshot.homeLayout.sections
+  .filter((section) => section.visible)
+  .map((section) => {
+    if (section.type === "hero") {
+      return (
+        <Hero
+          variant={section.variant}
+          settings={section.settings}
+          mediaRegistry={snapshot.mediaRegistry}
+        />
+      );
+    }
+    if (section.type === "featured_products") {
+      return (
+        <FeaturedProducts
+          variant={section.variant}
+          settings={section.settings}
+          products={snapshot.products}
+          categories={snapshot.categories}
+          mediaRegistry={snapshot.mediaRegistry}
+        />
+      );
+    }
+    if (section.type === "categories_grid") {
+      return (
+        <CategoriesGrid
+          variant={section.variant}
+          settings={section.settings}
+          categories={snapshot.categories}
+          products={snapshot.products}
+        />
+      );
+    }
+    if (section.type === "benefits") {
+      return <Benefits variant={section.variant} settings={section.settings} />;
+    }
+    if (section.type === "text_image") {
+      return (
+        <TextImage
+          variant={section.variant}
+          settings={section.settings}
+          mediaRegistry={snapshot.mediaRegistry}
+        />
+      );
+    }
+    if (section.type === "faq_preview") {
+      return (
+        <FaqPreview
+          variant={section.variant}
+          settings={section.settings}
+          faqItems={faqItems}
+        />
+      );
+    }
+    return <Cta variant={section.variant} settings={section.settings} />;
+  })}

@@ -1,0 +1,168 @@
+---
+import BaseLayout from "@/components/layout/BaseLayout.astro";
+import { applyPublicCacheHeaders } from "@/lib/cache/cdn";
+import { renderSafeMarkdown } from "@/lib/seo/markdown";
+import { buildCanonicalUrl, buildPageTitle } from "@/lib/seo/meta";
+import { getPublishedState } from "@/lib/storage/repository";
+
+export const prerender = false;
+
+const { snapshot } = await getPublishedState();
+const page = snapshot.pages.contact;
+const introHtml = renderSafeMarkdown(page.bodyMarkdown);
+
+applyPublicCacheHeaders(Astro.response.headers, [
+  "site-global",
+  "pages",
+  "page-contact",
+]);
+---
+
+<BaseLayout
+  title={buildPageTitle(
+    page.seo.metaTitle?.trim() || page.title,
+    snapshot.settings,
+  )}
+  description={
+    page.seo.metaDescription?.trim() || snapshot.settings.defaultSeo.description
+  }
+  canonicalUrl={buildCanonicalUrl("/contact", Astro.url)}
+  settings={snapshot.settings}
+  mediaRegistry={snapshot.mediaRegistry}
+>
+  <main class="spn-section">
+    <div class="spn-container max-w-2xl">
+      <header class="border-b border-[var(--color-border)] pb-6">
+        <h1 class="text-3xl font-bold text-[var(--color-text)]">
+          {page.title}
+        </h1>
+        <div
+          class="spn-prose mt-4 text-sm text-[var(--color-muted-text)] sm:text-base"
+          set:html={introHtml}
+        />
+      </header>
+
+      <form
+        id="spn-contact-form"
+        name="contact"
+        method="POST"
+        action="/__forms.html"
+        class="spn-card mt-8 space-y-5 p-6 sm:p-8"
+      >
+        <input type="hidden" name="form-name" value="contact" />
+
+        <div class="spn-honeypot" aria-hidden="true">
+          <label for="contact-bot-field">Ne pas remplir</label>
+          <input
+            id="contact-bot-field"
+            type="text"
+            name="bot-field"
+            tabindex="-1"
+            autocomplete="off"
+          />
+        </div>
+
+        <div>
+          <label
+            for="contact-name"
+            class="block text-sm font-semibold text-[var(--color-text)]"
+          >
+            Nom complet <span aria-hidden="true">*</span>
+          </label>
+          <input
+            id="contact-name"
+            name="name"
+            type="text"
+            required
+            maxlength="120"
+            autocomplete="name"
+            class="mt-1.5 min-h-[48px] w-full rounded border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2"
+          />
+        </div>
+
+        <div>
+          <label
+            for="contact-email"
+            class="block text-sm font-semibold text-[var(--color-text)]"
+          >
+            Adresse e-mail <span aria-hidden="true">*</span>
+          </label>
+          <input
+            id="contact-email"
+            name="email"
+            type="email"
+            inputmode="email"
+            required
+            maxlength="180"
+            autocomplete="email"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            class="mt-1.5 min-h-[48px] w-full rounded border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2"
+          />
+        </div>
+
+        <div>
+          <label
+            for="contact-subject"
+            class="block text-sm font-semibold text-[var(--color-text)]"
+          >
+            Objet <span aria-hidden="true">*</span>
+          </label>
+          <input
+            id="contact-subject"
+            name="subject"
+            type="text"
+            required
+            maxlength="160"
+            class="mt-1.5 min-h-[48px] w-full rounded border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2"
+          />
+        </div>
+
+        <div>
+          <label
+            for="contact-message"
+            class="block text-sm font-semibold text-[var(--color-text)]"
+          >
+            Votre message <span aria-hidden="true">*</span>
+          </label>
+          <textarea
+            id="contact-message"
+            name="message"
+            rows={5}
+            required
+            maxlength="4000"
+            class="mt-1.5 w-full rounded border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2"
+          ></textarea>
+        </div>
+
+        <div class="pt-2">
+          <button
+            id="spn-contact-submit"
+            type="submit"
+            class="spn-btn-primary w-full sm:w-auto"
+          >
+            Envoyer le message
+          </button>
+        </div>
+
+        <p
+          id="spn-contact-status"
+          role="status"
+          aria-live="polite"
+          class="text-sm text-[var(--color-muted-text)]"
+        ></p>
+
+        <p class="text-xs text-[var(--color-muted-text)]">
+          Traitement technique des soumissions assuré par Netlify Forms.
+          Consultez notre{" "}
+          <a href="/politique-de-confidentialite" class="underline">
+            politique de confidentialité
+          </a>
+          .
+        </p>
+      </form>
+    </div>
+  </main>
+  <script src="../scripts/contact-form.ts"></script>
+</BaseLayout>

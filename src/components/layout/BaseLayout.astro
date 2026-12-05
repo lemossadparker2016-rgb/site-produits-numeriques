@@ -1,31 +1,83 @@
 ---
 import "../../styles/global.css";
+import type { SiteSettings } from "@/lib/types/editorial";
+import type { MediaAsset } from "@/lib/types/storage";
+import Footer from "./Footer.astro";
+import Header from "./Header.astro";
+import SEOHead from "./SEOHead.astro";
 
 interface Props {
   title: string;
   description?: string;
   robots?: string;
+  canonicalUrl?: string;
+  ogType?: "website" | "product";
+  ogImageUrl?: string;
+  jsonLd?: Record<string, unknown>;
+  settings?: SiteSettings;
+  mediaRegistry?: MediaAsset[];
+  showChrome?: boolean;
+  themeCssHref?: string;
+  previewMode?: boolean;
 }
 
 const {
   title,
-  description = "Boutique de produits numériques — Socle technique V1.9",
+  description = "Boutique de produits numériques professionnels.",
   robots = "index, follow",
+  canonicalUrl,
+  ogType = "website",
+  ogImageUrl,
+  jsonLd,
+  settings,
+  mediaRegistry = [],
+  showChrome = true,
+  themeCssHref = "/theme.css",
+  previewMode = false,
 } = Astro.props;
+
+const faviconAsset = settings?.faviconMediaId
+  ? mediaRegistry.find((m) => m.id === settings.faviconMediaId)
+  : undefined;
+const faviconHref = faviconAsset
+  ? `/media/${faviconAsset.id}?v=${faviconAsset.sha256}`
+  : "/favicon.svg";
 ---
 
 <!doctype html>
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
-    <meta name="robots" content={robots} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="stylesheet" href="/theme.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <SEOHead
+      title={title}
+      description={description}
+      robots={robots}
+      canonicalUrl={canonicalUrl}
+      ogType={ogType}
+      ogImageUrl={ogImageUrl}
+      siteName={settings?.brandName}
+      jsonLd={jsonLd}
+    />
+    <link rel="icon" href={faviconHref} />
+    <link rel="stylesheet" href={themeCssHref} />
     <title>{title}</title>
   </head>
-  <body class="min-h-screen antialiased">
-    <slot />
+  <body class="flex min-h-screen flex-col antialiased">
+    <a href="#contenu-principal" class="skip-link visually-hidden">
+      Aller au contenu principal
+    </a>
+    {showChrome && (
+      <Header
+        settings={settings}
+        mediaRegistry={mediaRegistry}
+        currentPath={Astro.url.pathname}
+        previewMode={previewMode}
+      />
+    )}
+    <div id="contenu-principal" tabindex="-1" class="flex-1">
+      <slot />
+    </div>
+    {showChrome && <Footer settings={settings} />}
   </body>
 </html>
