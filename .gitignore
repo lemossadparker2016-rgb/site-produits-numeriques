@@ -1,0 +1,20 @@
+# Dépendances et artefacts de build
+node_modules/
+dist/
+.astro/
+.netlify/
+
+# Environnement (exclut tous les secrets tout en conservant .env.example)
+.env
+.env.*
+!.env.example
+
+# Sauvegardes locales (toujours conservées hors Git)
+backups/
+*.zip
+
+# Journaux et fichiers système
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

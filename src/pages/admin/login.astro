@@ -1,0 +1,23 @@
+---
+import BaseLayout from "@/components/layout/BaseLayout.astro";
+
+export const prerender = false;
+---
+
+<BaseLayout
+  title="Administration — Connexion"
+  description="Accès protégé à l'administration"
+  robots="noindex, nofollow"
+>
+  <main class="mx-auto max-w-md px-6 py-20">
+    <section class="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-8">
+      <h1 class="text-xl font-semibold text-[var(--color-text)]">
+        Espace d'administration
+      </h1>
+      <p class="mt-3 text-sm text-[var(--color-muted-text)]">
+        L'authentification administrateur sera configurée à l'étape suivante
+        sans identifiants ni secrets enregistrés dans le dépôt.
+      </p>
+    </section>
+  </main>
+</BaseLayout>

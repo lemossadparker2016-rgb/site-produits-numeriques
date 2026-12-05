@@ -1,0 +1,33 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# En-têtes de sécurité globaux
+# Note V1.9 : la directive Content-Security-Policy (Option A /theme.css vs Option B <style nonce>)
+# sera finalisée dans le middleware SSR et/ou ici une fois l'option CSP arrêtée à l'étape 3.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Protection stricte et interdiction d'indexation / mise en cache pour l'administration
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "private, no-store, max-age=0"
+    Netlify-CDN-Cache-Control = "no-store"
+
+[[headers]]
+  for = "/api/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "private, no-store, max-age=0"
+    Netlify-CDN-Cache-Control = "no-store"

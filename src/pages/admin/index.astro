@@ -1,0 +1,23 @@
+---
+import BaseLayout from "@/components/layout/BaseLayout.astro";
+import { AdminStatusBadge } from "@/components/admin/AdminStatusBadge";
+
+export const prerender = false;
+---
+
+<BaseLayout
+  title="Administration — Tableau de bord"
+  description="Espace d'administration protégé"
+  robots="noindex, nofollow"
+>
+  <main class="mx-auto max-w-3xl px-6 py-16">
+    <section class="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-8">
+      <h1 class="text-xl font-semibold text-[var(--color-text)]">
+        Administration
+      </h1>
+      <div class="mt-4">
+        <AdminStatusBadge client:only="react" />
+      </div>
+    </section>
+  </main>
+</BaseLayout>

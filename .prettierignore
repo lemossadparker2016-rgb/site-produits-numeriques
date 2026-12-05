@@ -1,0 +1,12 @@
+dist/
+.astro/
+.netlify/
+node_modules/
+package-lock.json
+CAHIER_DES_CHARGES.md
+ARCHITECTURE_TECHNIQUE_FINALE.md
+netlify.toml
+.nvmrc
+.gitignore
+.env.example
+public/__forms.html
