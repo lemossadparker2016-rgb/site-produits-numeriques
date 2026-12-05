@@ -16,3 +16,13 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+declare namespace App {
+  interface Locals {
+    adminSession: {
+      email: string;
+      csrfToken: string;
+    } | null;
+    sessionToken: string | null;
+  }
+}
