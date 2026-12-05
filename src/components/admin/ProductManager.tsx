@@ -363,6 +363,10 @@ export function ProductManager({ email, csrfToken }: ProductManagerProps) {
                       }
                       className="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm"
                     />
+                    <p className="mt-1 text-[11px] text-slate-500">
+                      Hébergez le fichier PDF privé de votre ebook sur Chariow
+                      (jamais ici ni dans Git), puis collez le lien Chariow.
+                    </p>
                   </div>
                 </div>
 
@@ -448,6 +452,13 @@ export function ProductManager({ email, csrfToken }: ProductManagerProps) {
                   <label className="block text-xs font-semibold">
                     Visuel principal (Médiathèque)
                   </label>
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    Importez d'abord l'image de couverture dans{" "}
+                    <a href="/admin/medias" className="underline">
+                      Médiathèque
+                    </a>
+                    , puis sélectionnez-la ici.
+                  </p>
                   <select
                     value={editing.images[0]?.mediaId ?? ""}
                     onChange={(e) => {

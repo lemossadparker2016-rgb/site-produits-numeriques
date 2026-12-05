@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "verify:build": "node scripts/verify-build.mjs"
+    "verify:build": "node scripts/verify-build.mjs",
+    "admin:hash": "node scripts/generate-admin-hash.mjs"
   },
   "dependencies": {
     "@astrojs/netlify": "^8.2.14",
